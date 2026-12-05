@@ -33,6 +33,16 @@ A controller can work perfectly in Android's settings yet behave differently ins
 | **Browser choice** | Launch installed Chromium/Chrome or use the embedded Android System WebView fallback. |
 | **TV-first experience** | Remote-friendly interface and immersive mode in the embedded browser. |
 
+## How the browser works
+
+After you select Play and enter a website address, PadBridge automatically chooses a browser in this order:
+
+1. If Chromium is installed on the TV, PadBridge launches it.
+2. Otherwise, if Google Chrome is installed, PadBridge launches Chrome.
+3. If neither browser can be launched, PadBridge uses the built-in browser powered by Android System WebView (Chromium-based).
+
+**You do not need to install or build a separate browser to use PadBridge's built-in mode.**
+
 ## Installation
 
 1. Build the APK using the instructions below, or check [Releases](https://github.com/encento/PadBridge/releases) for an available build.
@@ -71,7 +81,7 @@ External Chrome/Chromium uses its own native controller support. The JavaScript 
 
 ### Optional full Chromium build
 
-The launcher does **not** bundle a complete Chromium browser. The experimental `chromium/` scripts build a separate browser from upstream sources on an x86-64 Linux host with sufficient storage (100 GiB or more). See the [upstream build instructions](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
+This is an optional developer feature, not a requirement for ordinary use. The experimental `chromium/` scripts build a separate browser from upstream sources on an x86-64 Linux host with sufficient storage (100 GiB or more). See the [upstream build instructions](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
 
 ```sh
 bash chromium/build-full-chromium.sh arm64
@@ -120,4 +130,14 @@ PadBridge TV is free of charge. A separate source-code license has not yet been 
 
 ## По-русски
 
-PadBridge TV — бесплатный тестер геймпада и браузерный лаунчер для Android TV. Подключите DualSense (PS + Create), проверьте кнопки и стики, нажмите «Играть», введите адрес своего облачного сервиса. Приложение не привязано к конкретному провайдеру. APK собирается через `build.cmd`. Полноценный Chromium устанавливается или собирается отдельно. Совместимость зависит от телевизора, контроллера и сервиса.
+PadBridge TV — бесплатный тестер геймпада и браузерный лаунчер для Android TV. Подключите DualSense (PS + Create), проверьте кнопки и стики, нажмите «Играть», введите адрес своего облачного сервиса. Приложение не привязано к конкретному провайдеру. APK собирается через `build.cmd`. Совместимость зависит от телевизора, контроллера и сервиса.
+
+### Как работает браузер
+
+После нажатия «Играть» и ввода адреса сайта PadBridge автоматически выбирает браузер:
+
+- Если на телевизоре установлен Chromium — запускает его.
+- Если Chromium недоступен, но установлен Google Chrome — запускает Chrome.
+- Если ни один из них не удаётся запустить — использует встроенный браузер на базе Android System WebView (Chromium).
+
+**Для работы встроенного браузера отдельно устанавливать или собирать Chromium не требуется.**
