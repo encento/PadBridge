@@ -1,0 +1,5 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let seq=0,now=0,s={connected:true,axes:[.5,-.4,1,-1],buttons:Array(17).fill(0),sequence:1};s.buttons[6]=1;s.buttons[7]=1;
+const native=[{id:'native'}];let callbacks=[],events=[];
+const c={navigator:{getGamepads:()=>native},performance:{now:()=>now+=5},PadBridgeNative:{snapshot:()=>JSON.stringify(s)},requestAnimationFrame:f=>callbacks.push(f),Event:class{constructor(t){this.type=t}},window:{dispatchEvent:e=>events.push(e)}};
+vm.createContext(c);vm.runInContext(fs.readFileSync('app/src/main/assets/bridge.js','utf8'),c);let p=c.navigator.getGamepads()[0];assert.equal(p.mapping,'standard');assert.equal(p.buttons[6].value,1);assert.equal(p.buttons[7].value,1);assert.equal(p.axes[2],1);s.buttons[6]=.2;assert.equal(c.navigator.getGamepads()[0].buttons[6].value,.2);assert.equal(c.navigator.getGamepads()[0].buttons[7].value,1);callbacks.shift()();assert.equal(events[0].type,'gamepadconnected');s.connected=false;callbacks.shift()();assert.equal(events[1].type,'gamepaddisconnected');assert.equal(c.navigator.getGamepads()[0].id,'native');console.log('Bridge assertions passed');

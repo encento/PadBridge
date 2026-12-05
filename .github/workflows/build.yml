@@ -1,0 +1,52 @@
+name: Build PadBridge TV APK
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: node tests/bridge.test.js
+      - run: |
+          mkdir -p /tmp/padbridge-tests
+          javac -d /tmp/padbridge-tests app/src/main/java/io/padbridge/tv/PadState.java tests/PadStateTest.java
+          java -ea -cp /tmp/padbridge-tests io.padbridge.tv.PadStateTest
+      - run: gradle --no-daemon assembleDebug
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PadBridge-TV.apk
+          sha256sum PadBridge-TV.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PadBridge-TV
+          path: |
+            PadBridge-TV.apk
+            SHA256SUMS.txt
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PadBridge-TV
+      - run: |
+          gh release create "$GITHUB_REF_NAME" PadBridge-TV.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "PadBridge TV $GITHUB_REF_NAME" \
+            --prerelease --notes "Provider-neutral Android TV launcher. Debug-signed APK; device QA pending. Chromium is not bundled."
+        env:
+          GH_TOKEN: ${{ github.token }}
